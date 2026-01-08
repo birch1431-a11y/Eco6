@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Econ Dash Final Pro</title>
+    <style>
+        body { background-color: #121212; color: #e0e0e0; font-family: -apple-system, sans-serif; padding: 15px; margin: 0; }
+        .header { text-align: center; font-size: 1.1rem; font-weight: bold; margin-bottom: 25px; color: #00ff88; cursor: pointer; padding: 10px; border: 1px solid #333; border-radius: 8px; }
+        .category { margin-top: 25px; font-size: 0.85rem; color: #888; font-weight: bold; }
+        .hr-short { border: 0; border-top: 2px solid #00ff88; width: 30px; margin: 5px 0 10px 0; }
+        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 5px; border-bottom: 1px solid #222; }
+        .label { font-size: 0.95rem; color: #bbb; }
+        .unit-text { font-size: 0.75rem; color: #666; margin-left: 4px; }
+        .value { font-size: 1rem; font-weight: 600; font-family: 'Roboto Mono', monospace; color: #ffffff; }
+        .source-tag { font-size: 0.65rem; padding: 1px 3px; border-radius: 3px; margin-left: 5px; border: 1px solid #555; color: #888; }
+    </style>
+</head>
+<body>
+
+    <div class="header" onclick="resetKey()">🔄 ECON DASHBOARD V5</div>
+
+    <div class="category">외환 (Forex)</div><hr class="hr-short">
+    <div class="item-row"><span class="label">달러지수<span class="source-tag">Real</span></span><span class="value" id="DXY">--</span></div>
+    <div class="item-row"><span class="label">원/달러</span><span class="value" id="USD/KRW">--</span></div>
+    <div class="item-row"><span class="label">100엔/원</span><span class="value" id="JPY/KRW">--</span></div>
+    <div class="item-row"><span class="label">원/유로</span><span class="value" id="EUR/KRW">--</span></div>
+    <div class="item-row"><span class="label">원/위안</span><span class="value" id="CNY/KRW">--</span></div>
+
+    <div class="category">주요 증시 (Index)</div><hr class="hr-short">
+    <div class="item-row"><span class="label">S&P 500</span><span class="value" id="SP500">--</span></div>
+    <div class="item-row"><span class="label">NASDAQ</span><span class="value" id="NASDAQ">--</span></div>
+    <div class="item-row"><span class="label">다우존스</span><span class="value" id="DOW">--</span></div>
+    <div class="item-row"><span class="label">KOSPI</span><span class="value" id="KOSPI">--</span></div>
+    <div class="item-row"><span class="label">KOSDAQ</span><span class="value" id="KOSDAQ">--</span></div>
+
+    <div class="category">미국 국채 금리</div><hr class="hr-short">
+    <div class="item-row"><span class="label">30Y Yield</span><span class="value" id="US30Y">--</span></div>
+    <div class="item-row"><span class="label">10Y Yield</span><span class="value" id="US10Y">--</span></div>
+    <div class="item-row"><span class="label">2Y Yield</span><span class="value" id="US2Y">--</span></div>
+
+    <div class="category">Commodities (원자재)</div><hr class="hr-short">
+    <div class="item-row"><span class="label">GOLD<span class="unit-text">($/oz)</span></span><span class="value" id="GOLD">--</span></div>
+    <div class="item-row"><span class="label">SILVER<span class="unit-text">(은)</span></span><span class="value" id="SILVER">--</span></div>
+    <div class="item-row"><span class="label">PLATINUM<span class="unit-text">(백금)</span></span><span class="value" id="PLATINUM">--</span></div>
+
+    <div class="category">Crypto (가상자산)</div><hr class="hr-short">
+    <div class="item-row"><span class="label">BTC<span class="unit-text">(비트코인)</span></span><span class="value" id="BTC">--</span></div>
+    <div class="item-row"><span class="label">ETH<span class="unit-text">(이더리움)</span></span><span class="value" id="ETH">--</span></div>
+    <div class="item-row"><span class="label">XRP<span class="unit-text">(리플)</span></span><span class="value" id="XRP">--</span></div>
+
+    <div id="status-msg" style="text-align:center; font-size:0.7rem; color:#555; margin-top:30px;">데이터 로딩 중...</div>
+
+    <script>
+        // 구글 파이낸스 데이터 추출을 위한 개선된 우회 경로
+        async function getGoog(ticker, id) {
+            try {
+                const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent('https://www.google.com/finance/quote/'+ticker)}`);
+                const json = await res.json();
+                const match = json.contents.match(/data-last-price="([\d,.]+)"/);
+                if (match) document.getElementById(id).innerText = match[1];
+            } catch (e) { document.getElementById(id).innerText = "N/A"; }
+        }
+
+        async function loadData() {
+            // [1] 구글 데이터 (지수, 국채, 일부 원자재) - N/A 해결용
+            getGoog("DX-Y:IDXR", "DXY"); // 달러지수 본체
+            getGoog(".INX:INDEXSP", "SP500");
+            getGoog(".IXIC:INDEXNASDAQ", "NASDAQ");
+            getGoog(".DJI:INDEXDJX", "DOW");
+            getGoog("KOSPI:INDEXKRX", "KOSPI");
+            getGoog("KOSDAQ:INDEXKRX", "KOSDAQ");
+            getGoog("TMUBMUSD30Y:CUR", "US30Y");
+            getGoog("TMUBMUSD10Y:CUR", "US10Y");
+            getGoog("TMUBMUSD02Y:CUR", "US2Y");
+            getGoog("XAU:CUR", "GOLD");
+            getGoog("XAG:CUR", "SILVER");
+            getGoog("XPT:CUR", "PLATINUM");
+            getGoog("BTC:USD", "BTC");
+            getGoog("ETH:USD", "ETH");
+            getGoog("XRP:USD", "XRP");
+
+            // [2] 환율 데이터 (Twelve Data 사용)
+            let key = localStorage.getItem('ECON_KEY_V5');
+            if (!key) { key = prompt("Twelve Data API 키를 입력하세요."); if(key) localStorage.setItem('ECON_KEY_V5', key.trim()); else return; }
+            
+            const fx = ["USD/KRW", "JPY/KRW", "EUR/KRW", "CNY/KRW"];
+            for (let s of fx) {
+                try {
+                    const r = await fetch(`https://api.twelvedata.com/quote?symbol=${s}&apikey=${key}`);
+                    const d = await r.json();
+                    if (d.close) document.getElementById(s).innerText = parseFloat(d.close).toLocaleString(undefined, {minimumFractionDigits: 2});
+                } catch(e) {}
+                await new Promise(p => setTimeout(p, 800));
+            }
+            document.getElementById('status-msg').innerText = "Last Update: " + new Date().toLocaleTimeString();
+        }
+
+        function resetKey() { localStorage.removeItem('ECON_KEY_V5'); location.reload(); }
+        window.onload = loadData;
+    </script>
+</body>
+</html>
